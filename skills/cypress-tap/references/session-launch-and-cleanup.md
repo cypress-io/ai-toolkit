@@ -10,26 +10,26 @@ failure and early abort.
 
 ## Launch
 
-`--headless` needs `--e2e` or `--component` and a browser (`--browser` or `defaultBrowser`), and
-`--project <path>` if Cypress is installed globally (not `--global`). If
-`npx --no-install cypress open --help` does not list `--headless`, the installed Cypress predates
-headless open (it is not covered by the 15.21+ `tap` floor, and may not be in any shipping
-release yet). Tell the user, and either ask them to open a session for you or, only with their
+`--headless` needs `--e2e` or `--component` and a browser (`--browser` or `defaultBrowser`).
+Add `--project <target path>` whenever the shell's working directory is not the target project
+(without it, `open` uses the current directory), and always if Cypress is installed globally
+(not `--global`). Headless open shipped in Cypress 16.4.0 (cypress#35376). If
+`npx --no-install cypress open --help` does not list `--headless`, the installed Cypress is
+older. Tell the user, and either ask them to open a session for you or, only with their
 explicit OK, run a headed `cypress open` the same way (drop `--headless`; expect a window).
 
 Note the existing session pids first so you can tell yours apart, then launch in the background
 (a foreground `open` never returns). `set -m` gives the launch its own process group, whose id
 is the launch pid, so the whole tree (npx, the Cypress CLI, the app, and its browser) can be
-stopped with one signal. Do not add `--detached`: it moves the app into a process group of its
-own, outside the one you will stop. Run the whole block below as **one** shell call so `set -m`, `nohup … &`, and `$!` share a
-job-control context. Use your testing type in the flag:
+stopped with one signal. Run it under `bash -c` as shown: non-interactive zsh (the default
+shell for many agent tools on macOS) rejects `set -m`. Do not add `--detached`: it moves the app
+into a process group of its own, outside the one you will stop. Run the whole block below as
+**one** shell call so `$LOG` is still set on the launch line. Use your testing type in the flag:
 
 ```bash
 npx --no-install cypress tap sessions
 LOG="$(mktemp -t cypress-open.XXXXXX)"
-set -m
-nohup npx --no-install cypress open --headless --e2e --browser electron > "$LOG" 2>&1 &
-echo "launch pid (= process group): $!  log: $LOG"
+bash -c 'set -m; nohup npx --no-install cypress open --headless --e2e --browser electron > "$1" 2>&1 & echo "launch pid (= process group): $!  log: $1"' _ "$LOG"
 ```
 
 Wait (bounded, polling every couple of seconds) for a new pid to appear in `tap sessions` for
@@ -46,21 +46,36 @@ and report the failure.
 
 Before your final answer, and on any failure, stop the whole process group you launched. Use
 the **launch pid** here, with the leading `-` that targets the group. Your notes can go stale
-after a summary or resume, and a reused pgid would hit unrelated processes, so first confirm
-the group is still your Cypress launch; if it is not, skip the group kill and fall back to the
-session pid:
+after a summary or resume, and a reused pgid would hit unrelated processes, so the block only
+signals the group if it still contains a Cypress process. Run it as **one** shell call:
 
 ```bash
-ps -axo pgid=,pid=,command= | awk '$1==<launch pid>'   # expect npx/cypress open --headless; else skip
-kill -TERM -- -<launch pid>
-sleep 3                                  # give Cypress time to shut down cleanly
-npx --no-install cypress tap sessions   # confirm your session pid is gone
+LP=<launch pid>
+grp() { ps -axo pgid=,pid=,command= | awk -v g="$LP" '$1==g'; }
+if grp | grep -qi cypress; then
+  kill -TERM -- "-$LP"
+  for i in 1 2 3 4 5; do [ -z "$(grp)" ] && break; sleep 1; done   # let Cypress shut down
+  [ -n "$(grp)" ] && kill -KILL -- "-$LP"   # same group: a live group's id is not reused
+  sleep 1; grp                              # expect no output
+else
+  echo "group $LP has no Cypress process; not signalling it"
+fi
 rm -f "<log>"
 ```
 
-If your session pid is still listed, force the group (after re-running the `ps` check): `kill -KILL -- -<launch pid>`. If you
-launched without `set -m` and so have no process group, stop the session pid instead
-(`kill <session pid>`, then `kill -9 <session pid>` if it is still listed after a few seconds).
+Confirm with the `ps` group listing, not `tap sessions`: a session that failed to load (for
+example a broken config) can be missing from `tap sessions` while its processes still run.
+
+If the group check fails but your session pid is still listed in `tap sessions`, stop that pid
+instead, applying the same check since it comes from the same notes:
+
+```bash
+SP=<session pid>
+if ps -o command= -p "$SP" | grep -qi cypress; then
+  kill "$SP"; sleep 3
+  ps -o command= -p "$SP" | grep -qi cypress && kill -9 "$SP"
+fi
+```
 
 Never stop a session you did not start; it may be the user's. If `tap sessions` shows one you
 cannot account for, tell the user rather than killing it. Stop any dev server you started too.

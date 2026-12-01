@@ -125,23 +125,28 @@ Prefer the project binary in the loop; set `B` accordingly.
 ```bash
 B=./node_modules/.bin/cypress
 SPEC="cypress/e2e/login.cy.ts"
-S="--session <session pid>"   # required whenever you started your own session
+PID=<session pid>   # pass --session "$PID" (quoted) on every call; required for your own session
 field() { python3 -c "import sys,json;v=json.load(sys.stdin).get('$1');print('' if v is None else v)"; }
 
-before=$($B tap status --json $S | field startedAt)
-$B tap run "$SPEC" --json $S > /dev/null
-for i in $(seq 1 90); do
-  out=$($B tap status --json $S)
-  st=$(printf '%s' "$out" | field status)
-  sa=$(printf '%s' "$out" | field startedAt)
-  sp=$(printf '%s' "$out" | field spec)
-  case "$st" in
-    passed|failed) [ "$sp" = "$SPEC" ] && [ "$sa" != "$before" ] && break ;;
-    error) echo "session error"; break ;;   # config/setup broke: stop, read status, fix
-  esac
-  sleep 2
-done
-$B tap status $S
+poll() {
+  base=$($B tap status --json --session "$PID") || { echo "status failed"; return 1; }
+  before=$(printf '%s' "$base" | field startedAt)
+  $B tap run "$SPEC" --json --session "$PID" > /dev/null || { echo "run failed (check spec path)"; return 1; }
+  for i in $(seq 1 90); do
+    out=$($B tap status --json --session "$PID") || { echo "status failed"; return 1; }
+    st=$(printf '%s' "$out" | field status)
+    sa=$(printf '%s' "$out" | field startedAt)
+    sp=$(printf '%s' "$out" | field spec)
+    case "$st" in
+      passed|failed) [ "$sp" = "$SPEC" ] && [ "$sa" != "$before" ] && return 0 ;;
+      error) echo "session error"; return 1 ;;   # config/setup broke: stop, read status, fix
+    esac
+    sleep 2
+  done
+  echo "timed out"; return 1
+}
+poll
+$B tap status --session "$PID"
 ```
 
 Never stamp wall-clock time and wait for `startedAt` to exceed it; watcher runs can finish

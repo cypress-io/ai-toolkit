@@ -11,7 +11,7 @@ older compatibility failures may also use stdout.
 | No session found          | Start `cypress open --headless --e2e --browser electron` (full command in session-launch-and-cleanup.md) |
 | Headless open fails       | Needs `--e2e`/`--component` and a browser; read the log          |
 | Stage `error`             | Fix config, browser, or spec; commands refuse it until it loads  |
-| Unknown flag `--headless` | Cypress is too old; tell the user                                |
+| Unknown flag `--headless` | Needs Cypress 16.4.0+; tell the user                             |
 | Orphaned session          | Stop only your own; see launch-and-cleanup                       |
 | Unknown `--session` pid   | Run `tap sessions` and use a listed pid                          |
 | Session unreachable       | Confirm Cypress and its browser are still open                   |

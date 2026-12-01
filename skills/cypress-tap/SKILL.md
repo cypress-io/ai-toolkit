@@ -8,7 +8,7 @@ description: >-
   discovering selectors, diagnosing failures, or verifying test behavior
   without GUI interaction. Not a substitute for `cypress run` batches. Requires
   Cypress 15.21+ and a Chromium-family browser; uses an existing `cypress open`
-  session or starts a background `cypress open --headless` one.
+  session or starts a background `cypress open --headless` one (Cypress 16.4+).
 metadata:
   version: 1.2.0
 ---
@@ -54,8 +54,8 @@ npx cypress tap reporter --session <pid>
 npx cypress tap reporter --test-id r3 --session <pid>       # one test: log, network, stubs, error
 ```
 
-Omit `--session` only when `tap sessions` lists exactly one session and it is the one you mean
-to drive.
+Always pass `--session`, even when `tap sessions` lists only one session: the user can open
+another partway through, and auto-selection would then switch to it.
 
 `run` is asynchronous. A stale verdict matches a fresh one on every field except `startedAt`,
 and a watcher rerun of the **selected** spec can advance `startedAt` without running your file.
