@@ -45,18 +45,30 @@ be newer than these instructions and may add tools on the next connect.
 | `submit_mcp_feedback` | Send feedback to Cypress. Only when the user explicitly asks to send feedback. |
 
 Tools for Accessibility, UI Coverage, and flaky detection only appear when the organization has the
-matching subscription. If one is missing, say so rather than approximating it with other tools.
+matching subscription. If one is missing, say so. Do not approximate Accessibility or UI Coverage
+data with other tools; the one sanctioned fallback is the labelled flaky-test approximation in
+[suite-health.md](references/suite-health.md).
 
 ## Work efficiently
 
-Requests are limited to **100 tool calls per hour per user**, and every response consumes context.
+Tool calls are rate-limited on a one-hour window, and every response consumes context.
 
 - **Reuse identifiers.** A Cloud run URL already identifies the project and run; pass it directly
   instead of discovering orgs and projects. Reuse `projectId`, run numbers, and test IDs from prior
   responses.
 - **Resolve "this branch" locally.** When the user says "this branch" or "my latest run", read the
-  current branch with `git branch --show-current` and query runs by that branch. If the user names a
-  commit, match it against the run's commit details.
+  current branch with `git branch --show-current` and query runs by that branch. If it prints
+  nothing (detached HEAD, mid-rebase), never query with an empty branch. If run responses include
+  a commit SHA, look for `git rev-parse HEAD` in the first page or two of recent project runs only.
+  Never match on commit author alone. If the responses have no SHA, or the commit is not there
+  (rebased or merge commits are often never recorded), stop and ask the user for the branch or a
+  run URL. If the user names a commit, match it against the run's commit details the same way.
+- **Resolve the default branch.** When a workflow calls for the default branch, do not assume it is
+  `main`. Read it with `git symbolic-ref --short refs/remotes/origin/HEAD` (strip the `origin/`
+  prefix). If that fails (shallow clone, `origin/HEAD` unset, differently named remote), check
+  locally whether a `main` or `master` branch exists (`git rev-parse --verify --quiet <name>`).
+  Only if network access is available, try the "HEAD branch" line of `git remote show <remote>`.
+  Ask the user if all of these fail.
 - **Narrow first.** Filter by status (failed, flaky, skipped) rather than listing everything. Start
   with summaries (`cypress_get_runs`, `*_report`) and drill down only where the question requires.
 - **Page only as far as needed.** Page through all results only when the answer depends on the full

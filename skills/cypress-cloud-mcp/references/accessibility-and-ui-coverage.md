@@ -4,7 +4,7 @@ These tools appear only when the organization subscribes to Cypress Accessibilit
 If they are missing, tell the user which product the question needs instead of approximating it.
 
 Both reports are tied to a run. Find the run first (see [failure-triage.md](failure-triage.md),
-step 1); use the latest run on the main branch when the user does not name one.
+step 1); use the latest run on the default branch (see SKILL.md) when the user does not name one.
 
 ## Accessibility triage
 

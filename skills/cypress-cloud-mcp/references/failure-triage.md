@@ -6,11 +6,13 @@ Use this workflow to summarize failures in a run or to diagnose and fix them.
 
 - **Run URL given:** pass it to `cypress_get_runs` (or directly to the run-scoped tool that accepts
   it). Skip project discovery.
-- **"This branch" / "latest run":** resolve the branch locally (`git branch --show-current`), then
-  call `cypress_get_runs` for that branch. Take the most recent run unless the user asked for a
-  specific one. If the user is also on a CI job, a failed job can still have recorded a run.
-- **No project known:** call `cypress_get_projects` once, pick the project that matches the
-  workspace (compare the `projectId` in the local Cypress config, if present), and reuse it.
+- **Resolve the project first** when there is no run URL. Use the `projectId` in the local Cypress
+  config if present; otherwise call `cypress_get_projects` once, pick the project that matches the
+  workspace, and reuse it.
+- **"This branch" / "latest run":** resolve the branch locally as described in SKILL.md (handle an
+  empty result on a detached HEAD), then call `cypress_get_runs` for that project and branch. Take
+  the most recent run unless the user asked for a specific one. A failed CI job may still have
+  recorded a run; check Cloud before assuming none exists.
 
 Report the run number, status, branch, commit author, and test counts before going deeper so the
 user can confirm it is the right run.
@@ -28,9 +30,10 @@ user can confirm it is the right run.
 
 `cypress_get_failed_tests` returns no artifacts. Call `cypress_get_test_screenshots` for the tests
 whose error is ambiguous without seeing the page (element not visible, wrong text, unexpected
-state). It returns the last attempt by default; request an earlier attempt explicitly when
-comparing a flaky test's failed and passing attempts. Look at the screenshot rather than describing
-it from the error alone.
+state). It returns the last attempt by default; request an earlier attempt explicitly when a
+flaky test's failure was on an earlier attempt. A passing attempt usually has no screenshot unless
+the spec calls `cy.screenshot()`. Look at the screenshot rather than describing it from the error
+alone.
 
 ## 4. Connect to local code
 
