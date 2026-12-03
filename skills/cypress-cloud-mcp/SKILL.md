@@ -1,6 +1,7 @@
 ---
 name: cypress-cloud-mcp
 description: Uses the Cypress Cloud MCP server tools to answer questions about recorded Cypress Cloud data. Use when Cypress Cloud MCP tools are available and the user asks about Cypress Cloud runs, a run URL, the latest run on a branch, failing, flaky, skipped, or slow tests, spec durations, parallelization sizing, release readiness, Accessibility violations, or UI Coverage gaps.
+allowed-tools: Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git symbolic-ref:*)
 metadata:
   version: 1.0.0
 ---
