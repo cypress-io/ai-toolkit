@@ -10,9 +10,9 @@ run when the user gave no run URL, as in [failure-triage.md](failure-triage.md) 
 1. Call `cypress_get_runs` for the resolved project (and branch, if any) with a limit matching the
    user's window (for example the last 5 runs). Do not fetch more runs than asked.
 2. Call `cypress_get_flaky_tests` for each run. If the tool is not available, the organization's
-   plan does not include flaky detection; say so. As a fallback, use `cypress_get_tests` and count
-   only tests whose final status is passed and that had at least one failed attempt; label the
-   result as an approximation. Tests that failed on every attempt are failures, not flakes: list
+   plan does not include flaky detection; say so. As a fallback, use `cypress_get_tests` (with
+   `fields: ["is_flaky", "attempts.attempt_status"]`) and count only tests whose final status is
+   passed and that had at least one failed attempt; label the result as an approximation. Tests that failed on every attempt are failures, not flakes: list
    them separately.
 3. Aggregate by spec and test title: how many runs each test flaked in, and the errors on failed
    attempts.
@@ -26,8 +26,8 @@ run when the user gave no run URL, as in [failure-triage.md](failure-triage.md) 
 
 ## Slowest specs
 
-1. Find the run as described at the top of this file. Call `cypress_get_specs` for the run and
-   page through all results. Sort by duration.
+1. Find the run as described at the top of this file. Call `cypress_get_specs` for the run with
+   `fields: ["duration"]` and page through all results. Sort by duration.
 2. For the slowest spec, call `cypress_get_tests` scoped to it to break its duration down by test.
 3. Recommend whether to split the spec, and along which tests, or whether one slow test (long
    waits, heavy setup, repeated logins) is the real cost.
@@ -38,7 +38,8 @@ Do not use the run's own duration: for a parallel run it is wall-clock time, not
 
 1. Find the latest **passing** run on the default branch (see SKILL.md) for the resolved project
    with `cypress_get_runs`.
-2. Page through every spec with `cypress_get_specs`. If specs belong to more than one `group` (for
+2. Page through every spec with `cypress_get_specs`, requesting `fields: ["duration"]` (spec name,
+   status, and `group_name` come back as core fields). If specs belong to more than one `group` (for
    example one per browser), say so and do the rest of this workflow per group, since each group
    gets its own machines. Sum the spec durations in each group to get its serial total.
 3. Note the slowest single spec in each group. No machine count can finish faster than that spec.

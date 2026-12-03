@@ -30,8 +30,8 @@ be newer than these instructions and may add tools on the next connect.
 | Tool | Use it for |
 | --- | --- |
 | `cypress_get_projects` | List projects in the user's organizations; find a `projectId`. |
-| `cypress_get_runs` | Run summaries by project, run URL, or Git branch, filterable by status: run number, status, URL, tags, test counts, commit author, duration, CI build ID. |
-| `cypress_get_specs` | Per-spec results for a run: status, duration (ms), group, test counts. Paginated (25 per page). |
+| `cypress_get_runs` | Run summaries by project, run URL, Git branch, or commit SHA, filterable by status: run number, status, URL, tags, test counts, commit branch, SHA, and author, duration, CI build ID. |
+| `cypress_get_specs` | Per-spec results for a run: status, duration (ms), group, test counts. Paginated (10 per page by default, `limit` up to 25). |
 | `cypress_get_tests` | Per-test results for a run at any status, including skipped and pending; test and attempt durations; Test Replay link. |
 | `cypress_get_failed_tests` | Failed attempts: error, stack trace, durations, Test Replay link. No screenshots or other artifacts. |
 | `cypress_get_flaky_tests` | Flaky tests in a run with per-attempt durations. Requires a plan with flaky test detection. |
@@ -58,11 +58,11 @@ Tool calls are rate-limited on a one-hour window, and every response consumes co
   responses.
 - **Resolve "this branch" locally.** When the user says "this branch" or "my latest run", read the
   current branch with `git branch --show-current` and query runs by that branch. If it prints
-  nothing (detached HEAD, mid-rebase), never query with an empty branch. If run responses include
-  a commit SHA, look for `git rev-parse HEAD` in the first page or two of recent project runs only.
-  Never match on commit author alone. If the responses have no SHA, or the commit is not there
-  (rebased or merge commits are often never recorded), stop and ask the user for the branch or a
-  run URL. If the user names a commit, match it against the run's commit details the same way.
+  nothing (detached HEAD, mid-rebase), never query with an empty branch: query `cypress_get_runs`
+  by commit with the SHA from `git rev-parse HEAD` instead. If no run matches (rebased or merge
+  commits are often never recorded), stop and ask the user for the branch or a run URL. Never match
+  runs on commit author alone. When the user names a commit, query by that SHA (at least 7
+  characters).
 - **Resolve the default branch.** When a workflow calls for the default branch, do not assume it is
   `main`. Read it with `git symbolic-ref --short refs/remotes/origin/HEAD` (strip the `origin/`
   prefix). If that fails (shallow clone, `origin/HEAD` unset, differently named remote), check
@@ -71,8 +71,16 @@ Tool calls are rate-limited on a one-hour window, and every response consumes co
   Ask the user if all of these fail.
 - **Narrow first.** Filter by status (failed, flaky, skipped) rather than listing everything. Start
   with summaries (`cypress_get_runs`, `*_report`) and drill down only where the question requires.
+- **Trim responses with `fields`.** Every data tool except `cypress_get_test_screenshots` accepts
+  an optional `fields` array of dotted paths relative to the response's `data` (for example
+  `duration` or `attempts.error_message`). Omit it to get everything. `fields: []` returns only the
+  tool's core identifying fields; listing fields returns core plus those fields. Errors and
+  pagination metadata are always kept. The valid values are an enum in each tool's schema and
+  description; use only those. Request just what the current step will use, and add fields on a
+  follow-up call if needed rather than fetching everything up front.
 - **Page only as far as needed.** Page through all results only when the answer depends on the full
-  set, such as summing every spec duration.
+  set, such as summing every spec duration. When you do, set `limit` to its maximum (25) and trim
+  with `fields` to keep each page small.
 - **Stop on rate limits.** If a call reports the limit is exceeded, stop calling Cloud tools, report
   what you have, and tell the user. Do not retry in a loop.
 

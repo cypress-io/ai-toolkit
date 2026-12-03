@@ -58,8 +58,8 @@ Cloud. No client setting fixes this. Disabling it there revokes access for every
   account can see that project. Results are scoped to the signed-in user's permissions.
 - Compare the branch name recorded in CI with the one you queried; CI may report a different name
   (for example a detached HEAD or a `refs/` prefix).
-- A red CI job does not mean no run was recorded. Query by branch, run number, or run URL, and by
-  commit only if the `cypress_get_runs` schema supports it.
+- A red CI job does not mean no run was recorded. Query by branch, commit SHA, run number, or
+  run URL.
 - If a CI or GitHub tool can read the job log, the Cypress run URL is printed near the end of the
   Cypress output; read the tail of the log and pass that URL.
 - Older runs may be outside the plan's data retention.

@@ -20,7 +20,9 @@ user can confirm it is the right run.
 ## 2. Collect failures
 
 1. Call `cypress_get_failed_tests` for the run. It returns each failed attempt's error message,
-   stack trace, and Test Replay link.
+   stack trace, and Test Replay link. For a summary or for grouping, request only
+   `fields: ["spec_filepath", "test_replay_url", "attempts.error_message"]`, and fetch
+   `attempts.stack_trace` later only for the tests you diagnose.
 2. If many tests fail, group them by error message and spec before drilling in. A shared error
    (same selector, same network failure, same `baseUrl` problem) usually means one root cause.
 3. For a summary-only request, stop here: list failures grouped by cause, with spec, test title,
