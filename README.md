@@ -47,13 +47,14 @@ _Note:_ The MCP connection will utilize OAuth by default. If you would prefer to
 
 Skills are instruction sets your AI tool loads to apply Cypress-specific knowledge when generating or reviewing test code. They fill the gap between what an AI learned during training and what current, well-written Cypress tests actually look like.
 
-Five skills are available now:
+The following skills are available:
 
 - **[`cypress-author`](./skills/README.md#cypress-author)** — Improves how AI tools create, update, and fix Cypress tests. Use it when you're writing new tests or fixing broken ones.
 - **[`cypress-explain`](./skills/README.md#cypress-explain)** — Helps you understand, describe, and critique existing tests. Use it when auditing a suite, onboarding a new team member, or investigating a brittle test before rewriting it.
 - **[`cypress-docs`](./skills/README.md#cypress-docs)** - Helps your agent research and retrieve information about Cypress more efficiently and reliably.
 - **[`cypress-tap`](./skills/README.md#cypress-tap)** — Drives a running Cypress open-mode session to run specs, inspect results, diagnose failures, and query the app under test without GUI interaction.
 - **[`cypress-cloud-cli`](./skills/README.md#cypress-cloud-cli)** — Investigates Cypress Cloud runs, tests, failures, screenshots, and Test Replay data through the Cypress Cloud CLI.
+- **[`cypress-cloud-mcp`](./skills/README.md#cypress-cloud-mcp)** — Guides your agent through the Cypress Cloud MCP tools to triage failures, track flaky and slow tests, size parallelization, and review Accessibility and UI Coverage results.
 
 Skills work with any AI tool that accepts custom instructions, including Claude, Cursor, and GitHub Copilot.
 
