@@ -18,6 +18,7 @@ older compatibility failures may also use stdout.
 | No browser attached       | Run a listed spec; `run` can launch the browser                  |
 | Unsupported browser       | Reopen in Electron, Chrome, Chromium, or Edge                    |
 | Renderer not responding   | Check `tap sessions`; select a responsive pid or restart Cypress |
+| `cy.puppeteer()` protocol error (`Target.createTarget`/`createBrowserContext`) | Electron can't open tabs or contexts from Puppeteer; reopen the session with `--browser chrome` (headless works in any Chrome version) |
 
 `status` reports `not connected` with exit `0` for no session, a stale session, or an unknown
 pid. It exits `1` for errors such as an explicitly selected unsupported-browser session. Treat
