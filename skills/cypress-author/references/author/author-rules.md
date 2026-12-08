@@ -79,4 +79,4 @@ You MUST read and follow [../documentation/documentation-rules.md](../documentat
 - You must read and follow [./async.md](./async.md) if using Promises or `async`/`await`.
 - You must read and follow [./reusability.md](./reusability.md).
 - You must read and follow [./prompt.md](./prompt.md).
-- You must read and follow [./multi-tab.md](./multi-tab.md) when the behavior under test opens a new tab, window, or popup (`target="_blank"`, `window.open`), involves syncing between tabs or multiple users at once, or the project uses `@cypress/puppeteer` / `cy.puppeteer()`.
+- You must read and follow [./multi-tab.md](./multi-tab.md) when the behavior under test opens a new tab, window, or popup (`target="_blank"`, `window.open`), involves syncing between tabs or multiple users at once, or the spec uses `@cypress/puppeteer` / `cy.puppeteer()`.
