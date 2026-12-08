@@ -29,6 +29,7 @@ npx skills add https://github.com/cypress-io/ai-toolkit --skill cypress-explain
 npx skills add https://github.com/cypress-io/ai-toolkit --skill cypress-docs
 npx skills add https://github.com/cypress-io/ai-toolkit --skill cypress-tap
 npx skills add https://github.com/cypress-io/ai-toolkit --skill cypress-cloud-cli
+npx skills add https://github.com/cypress-io/ai-toolkit --skill cypress-cloud-mcp
 ```
 
 See [skills.sh](https://skills.sh/) for full documentation, including how to update and remove skills. Note that the update check in the `skills` package only tracks project-level installs, not global ones.
@@ -51,6 +52,7 @@ gh skill install cypress-io/ai-toolkit cypress-explain
 gh skill install cypress-io/ai-toolkit cypress-docs
 gh skill install cypress-io/ai-toolkit cypress-tap
 gh skill install cypress-io/ai-toolkit cypress-cloud-cli
+gh skill install cypress-io/ai-toolkit cypress-cloud-mcp
 ```
 
 See [GitHub](https://cli.github.com/manual/gh_skill) for full documentation, including how to keep skills up-to-date.
@@ -124,6 +126,17 @@ Use it to triage recorded failures and flakes from a Cypress Cloud URL or test I
 **Investigate a recorded failure:**
 
 > Diagnose why this Cypress Cloud test failed, inspect its failed attempt and Test Replay data, and report the most likely root cause.
+
+### [`cypress-cloud-mcp`](./cypress-cloud-mcp)
+Guides your agent in using the [Cypress Cloud MCP](https://docs.cypress.io/cloud/integrations/cloud-mcp) tools: finding runs by branch or URL, triaging failures and connecting them to local code, tracking flaky, skipped, and slow tests, sizing parallelization, and reviewing Accessibility and UI Coverage results. It works within the MCP's hourly request limit and hands off to `cypress-cloud-cli` when a diagnosis needs Test Replay data.
+
+It requires the Cypress Cloud MCP server to be connected and enabled for your organization. The Cypress plugin configures the server automatically.
+
+#### Example
+
+**Triage the latest run on your branch:**
+
+> Check Cypress Cloud for the latest run on this branch, summarize the failures, and propose fixes.
 
 ## Troubleshooting
 
