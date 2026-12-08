@@ -1,7 +1,7 @@
 ---
 name: cypress-cloud-mcp
 description: Uses the Cypress Cloud MCP server tools to answer questions about recorded Cypress Cloud data. Use when Cypress Cloud MCP tools are available and the user asks about Cypress Cloud runs, a run URL, the latest run on a branch, failing, flaky, skipped, or slow tests, spec durations, parallelization sizing, release readiness, Accessibility violations, or UI Coverage gaps.
-allowed-tools: Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git symbolic-ref:*)
+allowed-tools: Read, Grep, Glob, Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git symbolic-ref:*), Bash(git remote show:*), Bash(git log:*), Bash(git diff:*), Bash(claude mcp list)
 metadata:
   version: 1.0.0
 ---
@@ -34,8 +34,9 @@ be newer than these instructions and may add tools on the next connect.
 | `cypress_get_runs` | Run summaries by project, run URL, Git branch, or commit SHA, filterable by status: run number, status, URL, tags, test counts, commit branch, SHA, and author, duration, CI build ID. |
 | `cypress_get_specs` | Per-spec results for a run: status, duration (ms), group, test counts. Paginated (10 per page by default, `limit` up to 25). |
 | `cypress_get_tests` | Per-test results for a run at any status, including skipped and pending; test and attempt durations; Test Replay link. |
+| `cypress_get_test` | One test from a run with attempts and errors. With `include_previous_runs`: recent history on the branch and default branch, failure and flaky rates, and the last change to its code. |
 | `cypress_get_failed_tests` | Failed attempts: error, stack trace, durations, Test Replay link. No screenshots or other artifacts. |
-| `cypress_get_flaky_tests` | Flaky tests in a run with per-attempt durations. Requires a plan with flaky test detection. |
+| `cypress_get_flaky_tests` | Flaky tests in a run with per-attempt durations. Returns a premium-feature error on plans without flaky test detection. |
 | `cypress_get_test_screenshots` | Failure and `cy.screenshot()` screenshots. Defaults to the last attempt. |
 | `cypress_get_accessibility_report` | Accessibility summary: violations by severity, failing rules, top views. Requires Cypress Accessibility. |
 | `cypress_get_accessibility_views` | Paginated views ranked by failing-rule count. |
@@ -45,10 +46,11 @@ be newer than these instructions and may add tools on the next connect.
 | `cypress_get_ui_coverage_elements` | Paginated interactive elements, filterable by tested/untested, optionally scoped to a view. |
 | `submit_mcp_feedback` | Send feedback to Cypress. Only when the user explicitly asks to send feedback. |
 
-Tools for Accessibility, UI Coverage, and flaky detection only appear when the organization has the
-matching subscription. If one is missing, say so. Do not approximate Accessibility or UI Coverage
-data with other tools; the one sanctioned fallback is the labelled flaky-test approximation in
-[suite-health.md](references/suite-health.md).
+Tools for Accessibility and UI Coverage only appear when the organization has the matching
+subscription. `cypress_get_flaky_tests` is always listed, but returns a premium-feature error when
+the plan lacks flaky test detection. If a tool is missing or returns that error, say so. Do not
+approximate Accessibility or UI Coverage data with other tools; the one sanctioned fallback is the
+labelled flaky-test approximation in [suite-health.md](references/suite-health.md).
 
 ## Work efficiently
 
@@ -70,8 +72,10 @@ Tool calls are rate-limited on a one-hour window, and every response consumes co
   locally whether a `main` or `master` branch exists (`git rev-parse --verify --quiet <name>`).
   Only if network access is available, try the "HEAD branch" line of `git remote show <remote>`.
   Ask the user if all of these fail.
-- **Narrow first.** Filter by status (failed, flaky, skipped) rather than listing everything. Start
-  with summaries (`cypress_get_runs`, `*_report`) and drill down only where the question requires.
+- **Narrow first.** Filter by status rather than listing everything: runs by run status (such as
+  `failed`), tests by test status (such as `failed`, `skipped`, or `pending`). Flaky tests come
+  from `cypress_get_flaky_tests`, not a status filter. Start with summaries (`cypress_get_runs`,
+  `*_report`) and drill down only where the question requires.
 - **Trim responses with `fields`.** Every data tool except `cypress_get_test_screenshots` accepts
   an optional `fields` array of dotted paths relative to the response's `data` (for example
   `duration` or `attempts.error_message`). Omit it to get everything. `fields: []` returns only the

@@ -9,11 +9,14 @@ run when the user gave no run URL, as in [failure-triage.md](failure-triage.md) 
 
 1. Call `cypress_get_runs` for the resolved project (and branch, if any) with a limit matching the
    user's window (for example the last 5 runs). Do not fetch more runs than asked.
-2. Call `cypress_get_flaky_tests` for each run. If the tool is not available, the organization's
-   plan does not include flaky detection; say so. As a fallback, use `cypress_get_tests` (with
-   `fields: ["is_flaky", "attempts.attempt_status"]`) and count only tests whose final status is
-   passed and that had at least one failed attempt; label the result as an approximation. Tests that failed on every attempt are failures, not flakes: list
-   them separately.
+2. Call `cypress_get_flaky_tests` for each run. If it returns a premium-feature error, the
+   organization's plan does not include flaky detection; say so. As a fallback, call
+   `cypress_get_tests` with `status: ["passed"]`, `limit: 25`, and
+   `fields: ["attempts.attempt_status"]`, and count tests with at least one failed attempt; label
+   the result as an approximation. This takes about one call per 25 passed tests in each run (use
+   the passed counts from `cypress_get_runs`), against a default limit of 100 calls per hour. Tell
+   the user the estimate first, and ask before going ahead if it would use more than about a third
+   of that.
 3. Aggregate by spec and test title: how many runs each test flaked in, and the errors on failed
    attempts.
 4. Look for shared error patterns (same selector, same request, same timeout) across tests.
@@ -82,8 +85,9 @@ release branch:
    for).
 4. `cypress_get_tests` filtered to skipped and pending tests. Report them separately, as in the
    Skipped and pending audit above.
-5. If the run failed or has flakes, add a short failure summary using
-   [failure-triage.md](failure-triage.md) steps 1–3.
+5. If the run failed, add a short failure summary using [failure-triage.md](failure-triage.md)
+   steps 1–3. If it has flakes, list them with `cypress_get_flaky_tests` (handling a
+   premium-feature error as in the Flaky tests workflow above).
 
 Keep the report short: a status line, a table of counts, then lists only where there is something
 to act on.

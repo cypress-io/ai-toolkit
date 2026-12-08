@@ -44,7 +44,9 @@ For each distinct cause:
 1. Map the stack trace's spec path and line to the local spec file and read the failing test.
 2. Read the custom commands, page objects, fixtures, or app code the failing line depends on.
 3. Check whether local changes on the branch (`git log`, `git diff` against the base branch) touched
-   the selector, route, component, or fixture involved.
+   the selector, route, component, or fixture involved. To check whether the failure is new on this branch,
+   call `cypress_get_test` with `include_previous_runs`: it returns the test's recent history on the
+   branch and the default branch, and the last change to its code.
 4. Decide whether the failure is a test problem (selector, timing, stale fixture, ordering) or an
    application regression. Say which, and why.
 
