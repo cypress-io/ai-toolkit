@@ -36,7 +36,7 @@ If you choose a single-tab technique for a request that mentioned tabs or popups
 
 ## 2. Check the project before writing
 
-- **Installed?** Look for `@cypress/puppeteer` in `package.json`. If missing, do not install it; tell the user to run `npm install --save-dev @cypress/puppeteer`, add `import '@cypress/puppeteer/support'` to the E2E support file, and (TypeScript) add `"@cypress/puppeteer/support"` to `compilerOptions.types`. You may add the support import and handlers yourself once the user agrees.
+- **Installed?** Look for `@cypress/puppeteer` in `package.json`. If missing, do not install it; tell the user to install it as a dev dependency with the project's package manager (detect it from the lockfile: `npm install --save-dev`, `yarn add --dev`, `pnpm add --save-dev`), add `import '@cypress/puppeteer/support'` to the E2E support file, and (TypeScript) add `"@cypress/puppeteer/support"` to `compilerOptions.types`. You may add the support import and handlers yourself once the user agrees.
 - **Versions.** Handlers receive a raw Puppeteer `Browser`, so the plugin's bundled `puppeteer-core` major decides which Puppeteer APIs are valid:
 
   | Plugin | Cypress | Node (config process) | `puppeteer-core` |
@@ -45,7 +45,7 @@ If you choose a single-tab technique for a request that mentioned tabs or popups
   | 1.x | ≥ 14.0.0 | ≥ 18 | 24 |
   | 0.x | ≥ 13.6.0 | — | 21 |
 
-  Common traps: v25 removed `browser.isConnected()` (use `browser.connected`) and the `clickCount` option (use `count`); v24 removed `page.waitForTimeout()`, `page.$x()`, and `page.waitForXPath()` (use `::-p-xpath(...)` selectors) and renamed `createIncognitoBrowserContext()` to `createBrowserContext()`.
+  Common traps: v25 removed `browser.isConnected()` (use `browser.connected`) and the `clickCount` option (use `count`); v22 removed `page.waitForTimeout()`, `page.$x()`, and `page.waitForXPath()` (use `::-p-xpath(...)` selectors) and renamed `createIncognitoBrowserContext()` to `createBrowserContext()` (so none of these v22 removals exist in the 1.x plugin's v24 either).
 - **Existing handlers.** Find the existing `setup({ on, onMessage })` call in `setupNodeEvents` and reuse its handlers where possible. Add new handlers to that same `onMessage` object — a second `setup()` call replaces the handlers from the first.
 - **Browser.** Check which browser the project runs (`--browser` in scripts/CI, `defaultBrowser` in config). See section 5.
 
@@ -82,5 +82,5 @@ If you choose a single-tab technique for a request that mentioned tabs or popups
 | Electron (Cypress default) | Yes | **No** | Yes |
 | Firefox, WebKit | No | No | No |
 
-- If a test needs any capability Electron lacks, tell the user to run it with `--browser chrome` (or Chromium/Edge), and consider restricting the test with `{ browser: '!electron' }`. For tests that only need the plugin at all, `{ browser: { family: 'chromium' } }` skips Firefox and WebKit (Electron is in the Chromium family).
+- If a test needs any capability Electron lacks, tell the user to run it with `--browser chrome` (or Chromium/Edge), and consider restricting the test with an allow-list: `it('reads the receipt', { browser: ['chrome', 'chromium', 'edge'] }, () => { … })`. Don't use `'!electron'` — it still runs the test in Firefox and WebKit. If the project runs Chrome for Testing, add its name as `cypress info` reports it. For tests that only need the plugin at all, `{ browser: { family: 'chromium' } }` skips Firefox and WebKit (Electron is in the Chromium family).
 - If the user runs headed Google Chrome 137+, recommend Chrome for Testing or Chromium for headed runs; headless Chrome works in any version.
