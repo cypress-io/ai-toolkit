@@ -36,7 +36,7 @@ If you choose a single-tab technique for a request that mentioned tabs or popups
 
 ## 2. Check the project before writing
 
-- **Installed?** Look for `@cypress/puppeteer` in `package.json`. If missing, do not install it; tell the user to install it as a dev dependency with the project's package manager (detect it from the lockfile: `npm install --save-dev`, `yarn add --dev`, `pnpm add --save-dev`), add `import '@cypress/puppeteer/support'` to the E2E support file, and (TypeScript) add `"@cypress/puppeteer/support"` to `compilerOptions.types`. You may add the support import and handlers yourself once the user agrees.
+- **Installed?** Look for `@cypress/puppeteer` in `package.json`. If missing, do not install it; tell the user to install it as a dev dependency with the project's package manager (detect it from the lockfile: `npm install --save-dev @cypress/puppeteer`, `yarn add --dev @cypress/puppeteer`, `pnpm add --save-dev @cypress/puppeteer`), add `import '@cypress/puppeteer/support'` to the E2E support file, and (TypeScript) add `"@cypress/puppeteer/support"` to `compilerOptions.types`. You may add the support import and handlers yourself once the user agrees.
 - **Versions.** Handlers receive a raw Puppeteer `Browser`, so the plugin's bundled `puppeteer-core` major decides which Puppeteer APIs are valid:
 
   | Plugin | Cypress | Node (config process) | `puppeteer-core` |
@@ -69,7 +69,7 @@ If you choose a single-tab technique for a request that mentioned tabs or popups
   - on the Cypress tab with normal retrying commands (e.g. after a popup reports back).
 - `cy.puppeteer()` runs the handler once. A failing chained `.should()` does **not** re-run it, so all waiting belongs in the handler.
 - Pass values read from the page through `.then()`: `cy.url().then((url) => cy.puppeteer('clickInNewTab', url, '#sign-out'))`.
-- For a second user, use `browser.createBrowserContext()` in the handler; `browser.newPage()` shares the Cypress tab's cookies and storage.
+- For a second user, use `browser.createBrowserContext()` (`createIncognitoBrowserContext()` on the 0.x plugin) in the handler; `browser.newPage()` shares the Cypress tab's cookies and storage.
 - If multiple tests open tabs, suggest a `closeExtraTabs` handler called from `afterEach` in the support file, guarded with `Cypress.isBrowser({ family: 'chromium' })` so other browsers still run the suite.
 
 ## 5. Browser constraints

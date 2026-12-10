@@ -16,9 +16,9 @@ older compatibility failures may also use stdout.
 | Unknown `--session` pid   | Run `tap sessions` and use a listed pid                          |
 | Session unreachable       | Confirm Cypress and its browser are still open                   |
 | No browser attached       | Run a listed spec; `run` can launch the browser                  |
-| Unsupported browser       | Reopen in Electron, Chrome, Chromium, or Edge                    |
+| Unsupported browser       | Reopen in Electron, Chrome, Chromium, or Edge if you started it; otherwise ask the user to reopen theirs |
 | Renderer not responding   | Check `tap sessions`; select a responsive pid or restart Cypress |
-| `cy.puppeteer()` protocol error (`Target.createTarget`/`createBrowserContext`) | Electron can't open tabs or contexts from Puppeteer; reopen with `cypress open --headless --e2e --browser chrome` (launch as in session-launch-and-cleanup.md, swapping in `--browser chrome`; headed Chrome 137+ fails) |
+| `cy.puppeteer()` protocol error (`Target.createTarget`/`createBrowserContext`) | Electron can't open tabs or contexts from Puppeteer; if you started the session, reopen with `cypress open --headless --e2e --browser chrome` (launch as in session-launch-and-cleanup.md, swapping in `--browser chrome`); otherwise ask the user to reopen theirs in headless Chrome. Headed Chrome 137+ fails |
 
 `status` reports `not connected` with exit `0` for no session, a stale session, or an unknown
 pid. It exits `1` for errors such as an explicitly selected unsupported-browser session. Treat
