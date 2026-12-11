@@ -4,15 +4,16 @@
 
 ```bash
 npx cypress tap specs
-npx cypress tap run cypress/e2e/login.cy.ts
+npx cypress tap run cypress/e2e/login.cy.ts --wait
 ```
 
 `specs` lists project-relative paths for the session's current testing type, most recently
 modified first. Copy a listed path exactly; files outside `specPattern` do not appear. Under
 `--json`, each entry carries the path as `relativePath`.
 
-`run` confirms dispatch only. Use the fresh-verdict workflow in `SKILL.md` before trusting
-status or reading the app. A build failure is usually `failed` with its diagnostic in
+`run --wait` returns with the requested run's verdict. Without `--wait`, `run` confirms
+dispatch only: use the fresh-verdict workflow in `SKILL.md` before trusting status or reading
+the app. A build failure is usually `failed` with its diagnostic in
 `status.error`, possibly before tests exist. Some compile or load failures instead surface as a
 synthetic test titled **An uncaught error was detected outside of a test** with empty
 `status.error` — read that test in `reporter`, not only `status.error`.
