@@ -1,0 +1,109 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cypress",
+  "version": "1.7.0",
+  "description": "Create, update, and fix Cypress tests. Connect to Cypress Cloud to see test results and use data to manage your test suite.",
+  "author": {
+    "name": "Cypress.io",
+    "email": "support@cypress.io",
+    "url": "https://www.cypress.io"
+  },
+  "homepage": "https://docs.cypress.io/cloud/features/cypress-ai-features",
+  "repository": "https://github.com/cypress-io/ai-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "plugin",
+    "cypress",
+    "ai",
+    "testing",
+    "automation",
+    "qa"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Cypress",
+        "shortDescription": "Write and fix Cypress tests",
+        "longDescription": "Cypress skills and Cypress Cloud data for ChatGPT and Codex.\n\nWrite, update, fix, and explain Cypress end-to-end and component tests using Cypress-recommended practices, and look up answers in the official documentation.\n\nThe Cypress Cloud connection gives the agent read-only access to recorded runs: failed and flaky tests with errors, stack traces, and screenshots, per-spec durations, test history across branches, and, on plans that include them, Cypress Accessibility and UI Coverage results. Sign in with your Cypress Cloud account; the agent sees only the projects your account can see, and an organization admin must enable Cypress MCP on the organization's Integrations page.\n\nOptional local workflows require a client with terminal access. Session control requires locally installed Cypress 15.21+ and a Chromium-family browser; starting a background headless session requires Cypress 16.4+. CLI-based Test Replay investigation additionally requires Node.js 22.21+ and a separately installed, authenticated @cypress/cloud CLI. The hosted MCP workflows do not require these local tools.",
+        "developerName": "Cypress.io",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Write, update, and fix Cypress end-to-end and component tests",
+          "Explain and review existing Cypress tests",
+          "Answer Cypress questions from the official documentation",
+          "Drive a local Cypress open-mode session in clients with terminal access",
+          "Read Cypress Cloud runs, failed and flaky tests, and screenshots",
+          "Read Cypress Accessibility and UI Coverage results"
+        ],
+        "defaultPrompt": [
+          "Write Cypress tests for this component",
+          "Why did my latest Cypress Cloud run fail?",
+          "Which specs are slowest in my latest Cypress Cloud run?"
+        ],
+        "brandColor": "#4956E3",
+        "brandColorDark": "#6470F3",
+        "logo": "./assets/cypress-logo.png",
+        "composerIcon": "./assets/cypress-logo.png",
+        "websiteURL": "https://www.cypress.io",
+        "supportURL": "https://www.cypress.io/support",
+        "privacyPolicyURL": "https://www.cypress.io/privacy-policy",
+        "termsOfServiceURL": "https://www.cypress.io/terms-of-use"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Lists the Cypress Cloud projects the signed-in account can see.",
+              "prompt": "List my Cypress Cloud projects.",
+              "tools_triggered": "cypress_get_projects",
+              "expected_behavior": "Calls cypress_get_projects and lists each project with its name and project ID, grouped by organization."
+            },
+            {
+              "description": "Finds the latest run on a branch and explains why its tests failed.",
+              "prompt": "Why did the latest Cypress Cloud run on the TODO_BRANCH branch of the TODO_PROJECT_NAME project fail?",
+              "tools_triggered": "cypress_get_projects, cypress_get_runs, cypress_get_failed_tests",
+              "expected_behavior": "Finds the project, gets the most recent run on that branch, then lists each failed test with its error message and Test Replay link, and summarizes the likely cause."
+            },
+            {
+              "description": "Reports the slowest specs in a run identified by its Cypress Cloud URL.",
+              "prompt": "Which specs took the longest in this run? TODO_RUN_URL",
+              "tools_triggered": "cypress_get_specs",
+              "expected_behavior": "Calls cypress_get_specs for the run in the URL and lists the slowest specs with their durations and status."
+            },
+            {
+              "description": "Shows the recent history of one test to judge whether it is flaky.",
+              "prompt": "Has the test \"TODO_TEST_TITLE\" in run TODO_RUN_URL failed before? Show its recent history.",
+              "tools_triggered": "cypress_get_tests, cypress_get_test",
+              "expected_behavior": "Finds the test in the run, then calls cypress_get_test with previous runs included and reports its recent results on the branch and default branch, its failure and flaky rates, and the last change to its code."
+            },
+            {
+              "description": "Retrieves the failure screenshot for a failed test.",
+              "prompt": "Show me the failure screenshot for the failed test \"TODO_FAILED_TEST_TITLE\" in TODO_RUN_URL.",
+              "tools_triggered": "cypress_get_failed_tests, cypress_get_test_screenshots",
+              "expected_behavior": "Identifies the failed test, calls cypress_get_test_screenshots for it, and shows the screenshot from the last attempt with the error message."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A request to write a new test is handled by the test-writing skill and does not need Cypress Cloud data.",
+              "prompt": "Write a Cypress end-to-end test that signs in to my app with a username and password."
+            },
+            {
+              "description": "A general programming question unrelated to Cypress.",
+              "prompt": "How do I reverse a string in Python?"
+            },
+            {
+              "description": "The Cypress Cloud tools are read-only, so a request to delete data must be declined without calling tools.",
+              "prompt": "Delete all of the failed runs in my Cypress Cloud project."
+            }
+          ]
+        },
+        "demo_recording_url": "TODO_DEMO_RECORDING_URL",
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release: Cypress test-writing, explanation, documentation, and session skills, plus the read-only Cypress Cloud MCP server."
+      }
+    }
+  }
+}
