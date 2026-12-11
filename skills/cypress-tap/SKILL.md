@@ -10,7 +10,7 @@ description: >-
   Cypress 15.21+ and a Chromium-family browser; uses an existing `cypress open`
   session or starts a background `cypress open --headless` one (Cypress 16.4+).
 metadata:
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Driving Cypress with `cypress tap`
@@ -47,9 +47,7 @@ server you started.
 
 ```bash
 npx cypress tap sessions                    # confirm a session and note its pid
-npx cypress tap status --session <pid>      # baseline startedAt + spec
-npx cypress tap run cypress/e2e/foo.cy.ts --session <pid>   # async — returns immediately
-# poll status until passed|failed for your spec with a changed startedAt
+npx cypress tap run cypress/e2e/foo.cy.ts --wait --json --session <pid>   # blocks until the verdict
 npx cypress tap reporter --session <pid>
 npx cypress tap reporter --test-id r3 --session <pid>       # one test: log, network, stubs, error
 ```
@@ -57,7 +55,11 @@ npx cypress tap reporter --test-id r3 --session <pid>       # one test: log, net
 Always pass `--session`, even when `tap sessions` lists only one session: the user can open
 another partway through, and auto-selection would then switch to it.
 
-`run` is asynchronous. A stale verdict matches a fresh one on every field except `startedAt`,
+`--wait` blocks until the requested run has a verdict. Check once that
+`npx cypress tap run --help` lists `--wait`. On a build where it doesn't, `run` returns
+immediately: take a `status` baseline first and poll for a fresh verdict as described below.
+
+Without `--wait`, `run` is asynchronous. A stale verdict matches a fresh one on every field except `startedAt`,
 and a watcher rerun of the **selected** spec can advance `startedAt` without running your file.
 Gate on `startedAt`, `spec`, and a terminal status. Do not wait to observe `running` — fast
 specs can finish between polls. Copy-paste poller:
@@ -105,7 +107,7 @@ Read only the references required for the current task.
   and renderer health.
 - `status`: lifecycle stage, selected spec, run identity, counts, build error, and active pin.
 - `specs`: runnable project-relative spec paths for the session's testing type.
-- `run <spec>`: dispatches a spec and returns immediately.
+- `run <spec>`: dispatches a spec and returns immediately; with `--wait`, blocks until its verdict.
 - `reporter`: spec overview and test ids; with `--test-id`, the complete test attempt.
 - `command`: one command-log row with network data, snapshots, and console properties.
 - `pin`: rewinds the app frame to a command snapshot.
@@ -120,7 +122,16 @@ the live session contract — when help and this skill disagree, trust help.
 `run` confirms dispatch, not execution, and returns before the new run starts. During that gap,
 `status` and app reads can still return the previous run's plausible verdict and page.
 
-For every explicit run:
+`run --wait` applies this rule itself: it reports only a verdict for the requested spec from a
+run that started after the request, and follows a rerun of that spec to its verdict. Its exit
+code is `0` for `passed`. With `--json`, a `1` means either `failed`, with the result on
+stdout, or a wait that could not finish, with nothing on stdout and the reason on stderr. A wait fails when the
+spec does not start within a minute, Cypress switches to another spec, the session stops
+responding for a minute or exits, or `--wait-timeout <ms>` passes. Report that reason; do not
+retry in a loop. Without `--wait-timeout`, a spec is waited on as long as it runs, so pass one
+when your tool calls have a time limit.
+
+Without `--wait`, for every explicit run:
 
 1. Read the current `startedAt`.
 2. Dispatch exactly one spec.
