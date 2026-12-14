@@ -12,6 +12,9 @@ trap 'rm -rf "$stage"' EXIT
 
 cp "$repo/openai/plugin.json" "$repo/openai/mcp.json" "$repo/LICENSE" "$stage/"
 cp -RL "$repo/skills" "$stage/skills"
+# cypress-cloud-cli matches the same Cloud prompts as cypress-cloud-mcp and stops when cy-cloud is
+# missing, which it always is in ChatGPT. The hosted MCP tools answer those prompts here.
+rm -rf "$stage/skills/cypress-cloud-cli"
 mkdir "$stage/assets"
 cp "$repo/assets/cypress-logo.png" "$stage/assets/"
 
