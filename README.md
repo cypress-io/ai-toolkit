@@ -124,10 +124,12 @@ Read the [contributing guide](./CONTRIBUTING.md) to get started.
 ### PR Checks
 Any change to a skill should have a corresponding semver update to the `version` frontmatter field in the `SKILL.md` file.
 
-Changes to any functional toolkit content (skills and mcp, not documentation for example) should update the `version` metadata under `.cursor-plugin` and `.claude-plugin` so that plugin marketplaces can see and update accordingly.
+Changes to any functional toolkit content (skills and mcp, not documentation for example) should update the `version` metadata under `.cursor-plugin`, `.claude-plugin` and `openai/plugin.json` so that plugin marketplaces can see and update accordingly. In `openai/plugin.json`, also replace `extensions.com.openai.publication.release_notes` with a summary of the change.
 
 ### Post-PR Actions
 After an update with skill changes is merged run `gh skill publish` **from the `main` branch**. Preview changes with `--dry-run`. Version to match the plugin version above - this likely will *not* match the version of individual skills, but should be thought of as a "package" version.
+
+OpenAI's plugin directory does not read this repository. From the `main` branch, run `./openai/build.sh` and upload `dist/cypress-openai.zip` as a new version of the Cypress plugin at [platform.openai.com/plugins](https://platform.openai.com/plugins).
 
 ## License
 
