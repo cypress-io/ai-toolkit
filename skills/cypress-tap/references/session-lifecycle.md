@@ -89,7 +89,11 @@ dispatch yours explicitly.
 
 ## Wait for the dispatched run
 
-`run` returns after dispatch. Until the incoming run starts, `status` can still show the
+When `npx cypress tap run --help` lists `--wait`, use `run <spec> --wait --json` and skip the
+rest of this section: it blocks until the requested run's verdict and applies the rules below
+itself. See the verdict rule in [SKILL.md](../SKILL.md) for its exit codes and failures.
+
+Without `--wait`, `run` returns after dispatch. Until the incoming run starts, `status` can still show the
 previous run's complete verdict. For every explicit run:
 
 1. Capture a structurally valid baseline status.
