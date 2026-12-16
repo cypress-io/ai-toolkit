@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "cypress-cloud": {
+      "type": "streamable-http",
+      "url": "https://mcp.cypress.io/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://cloud.cypress.io/oauth/mcp/authorize",
+            "tokenUrl": "https://cloud.cypress.io/oauth/mcp/token",
+            "registrationUrl": "https://cloud.cypress.io/oauth/mcp/register",
+            "client": {
+              "mode": "dcr"
+            },
+            "defaultScopes": [
+              "mcp:tools"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
