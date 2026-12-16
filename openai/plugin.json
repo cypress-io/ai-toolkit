@@ -11,14 +11,7 @@
   "homepage": "https://docs.cypress.io/cloud/features/cypress-ai-features",
   "repository": "https://github.com/cypress-io/ai-toolkit",
   "license": "MIT",
-  "keywords": [
-    "plugin",
-    "cypress",
-    "ai",
-    "testing",
-    "automation",
-    "qa"
-  ],
+  "keywords": ["plugin", "cypress", "ai", "testing", "automation", "qa"],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -60,25 +53,25 @@
             },
             {
               "description": "Finds the latest run on a branch and explains why its tests failed.",
-              "prompt": "Why did the latest Cypress Cloud run on the TODO_BRANCH branch of the TODO_PROJECT_NAME project fail?",
+              "prompt": "Why did the latest Cypress Cloud run on the test branch of the Connector Demo project fail?",
               "tools_triggered": "cypress_get_projects, cypress_get_runs, cypress_get_failed_tests",
               "expected_behavior": "Finds the project, gets the most recent run on that branch, then lists each failed test with its error message and Test Replay link, and summarizes the likely cause."
             },
             {
               "description": "Reports the slowest specs in a run identified by its Cypress Cloud URL.",
-              "prompt": "Which specs took the longest in this run? TODO_RUN_URL",
+              "prompt": "Which specs took the longest in this run? https://cloud.cypress.io/projects/q7rkvw/runs/6/overview",
               "tools_triggered": "cypress_get_specs",
               "expected_behavior": "Calls cypress_get_specs for the run in the URL and lists the slowest specs with their durations and status."
             },
             {
               "description": "Shows the recent history of one test to judge whether it is flaky.",
-              "prompt": "Has the test \"TODO_TEST_TITLE\" in run TODO_RUN_URL failed before? Show its recent history.",
+              "prompt": "Has the test \"cy.focused() - get the DOM element that has focus\" in run https://cloud.cypress.io/projects/q7rkvw/runs/6/overview failed before? Show its recent history.",
               "tools_triggered": "cypress_get_tests, cypress_get_test",
               "expected_behavior": "Finds the test in the run, then calls cypress_get_test with previous runs included and reports its recent results on the branch and default branch, its failure and flaky rates, and the last change to its code."
             },
             {
               "description": "Retrieves the failure screenshot for a failed test.",
-              "prompt": "Show me the failure screenshot for the failed test \"TODO_FAILED_TEST_TITLE\" in TODO_RUN_URL.",
+              "prompt": "Show me the failure screenshot for the failed test \"cy.exec() - execute a system command\" in https://cloud.cypress.io/projects/q7rkvw/runs/6/overview.",
               "tools_triggered": "cypress_get_failed_tests, cypress_get_test_screenshots",
               "expected_behavior": "Identifies the failed test, calls cypress_get_test_screenshots for it, and shows the screenshot from the last attempt with the error message."
             }
@@ -98,7 +91,7 @@
             }
           ]
         },
-        "demo_recording_url": "TODO_DEMO_RECORDING_URL",
+        "demo_recording_url": "https://www.youtube.com/watch?v=HDhNidEsweU",
         "commerce": false
       },
       "publication": {
