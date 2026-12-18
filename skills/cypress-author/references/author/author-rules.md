@@ -10,6 +10,7 @@ You MUST read and follow [../documentation/documentation-rules.md](../documentat
 - Look for a Cypress config file (`cypress.config.js`/`cypress.config.ts`).
 - Review the Cypress support file if one exists for the targeted testing type.
 - Review the project's `package.json` to understand available libraries and the version of Cypress being used.
+  - Note Cypress plugins in use, such as `@cypress/puppeteer`, and where they are registered in `setupNodeEvents`.
   - If the Cypress version cannot be determined run `npx cypress --version` in the project root. As a fallback, assume the newest version of Cypress is being used.
 - If there are existing Cypress tests in the project:
   - Look for an existing spec file for the targeted area or component. Prefer updating or extending an existing spec file over creating a new spec file unless the user specified otherwise.
@@ -78,3 +79,4 @@ You MUST read and follow [../documentation/documentation-rules.md](../documentat
 - You must read and follow [./async.md](./async.md) if using Promises or `async`/`await`.
 - You must read and follow [./reusability.md](./reusability.md).
 - You must read and follow [./prompt.md](./prompt.md).
+- You must read and follow [./multi-tab.md](./multi-tab.md) when the behavior under test opens a new tab, window, or popup (`target="_blank"`, `window.open`), involves syncing between tabs or multiple users at once, or the spec uses `@cypress/puppeteer` / `cy.puppeteer()`.

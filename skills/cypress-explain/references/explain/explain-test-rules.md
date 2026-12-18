@@ -23,6 +23,8 @@ When the user asks why a test is flaky or why it failed, emphasize dependencies,
 
     Highlight how Cypress mechanics affect the test. Attempt to identify how these behaviors may contribute to test performance or stability/instability.
 
+    When a test calls `cy.puppeteer()` (the `@cypress/puppeteer` plugin), explain that the named handler is registered in the Cypress config and runs in Node.js against the Cypress-launched browser via `cy.task()`. It runs once without retrying, and appears as a single Command Log entry. Read the handler to explain what happens in the other tab.
+
 4. Identify Critical Dependencies or Assumptions
 
     Call out things the test relies on that may not be obvious. Identify what could break the test or cause it to behave unpredictably or be flaky.
@@ -39,6 +41,13 @@ When the user asks why a test is flaky or why it failed, emphasize dependencies,
     - UI coupling
     - missing assertions
     - overly long tests
+    - `cy.puppeteer()` misuse (see [the multi-tab guide](https://docs.cypress.io/app/guides/multi-tab-testing)):
+      - waiting outside the handler, or expecting a chained `.should()` to re-run it
+      - `Page` or element handles cached between `cy.puppeteer()` calls
+      - URL matching in `browser.pages()` that could also match the Cypress tab (its URL contains `/__/`)
+      - tabs or browser contexts left open after the test
+      - `browser.newPage()`, `createBrowserContext()`, other-tab screenshots, or popup `window.opener` used in a spec that may run in Electron, where they fail
+      - a second tab used where asserting the link's `target`/`href`, removing `target`, or stubbing `window.open` would cover the behavior
 
 6. Best Practices
 

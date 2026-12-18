@@ -4,7 +4,7 @@ description: Search and extract Cypress information from official documentation 
 model: inherit
 background: false
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Cypress Documentation
@@ -78,6 +78,7 @@ If documentation cannot verify a claim:
 | Config issues    | /configuration/              |
 | CI/CD            | /guides/ci-cd/               |
 | Errors           | /references/error-messages/  |
+| Multi-tab, popups, `@cypress/puppeteer` | /app/guides/multi-tab-testing |
 
 ### 2. Search Flow
 

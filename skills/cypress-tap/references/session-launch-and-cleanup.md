@@ -32,6 +32,14 @@ LOG="$(mktemp -t cypress-open.XXXXXX)"
 bash -c 'set -m; nohup npx --no-install cypress open --headless --e2e --browser electron > "$1" 2>&1 & echo "launch pid (= process group): $!  log: $1"' _ "$LOG"
 ```
 
+If the spec uses `cy.puppeteer()` for anything Electron lacks (opening pages or browser
+contexts, screenshotting other tabs, or a popup's `window.opener`), replace `electron` with
+another Chromium-family browser that is installed (`npx --no-install cypress info` lists them)
+and allowed by the spec's `browser` option: usually `chrome`, `chromium`, or `edge`, or Chrome
+for Testing under the name `cypress info` reports. Headed Google Chrome 137+ fails to launch
+with the plugin registered, so for any headed launch (the user asks to watch, or the pre-16.4.0
+fallback above) pick Chromium, Edge, or Chrome for Testing instead.
+
 Wait (bounded, polling every couple of seconds) for a new pid to appear in `tap sessions` for
 your project and testing type. That is your **session pid**: pass `--session <session pid>` on
 every call from now on. Keep both the launch pid and the session pid in your notes, since each
